@@ -3,42 +3,116 @@
 <head>
   <meta charset="UTF-8">
   <title>Configurações - Agrega Rural</title>
-   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/config.css">
 
-    <link rel="stylesheet" href="../css/config.css">
+  <style>
+    /* ── Modal de Confirmação ── */
+    .modalConfirmacao {
+      display: none;               /* oculto por padrão */
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.45);
+      animation: fadeIn .2s ease;
+    }
+
+    .modalConfirmacao.ativo {
+      display: flex;               /* visível quando .ativo é adicionado */
+    }
+
+    .modalConfirmacao .modalHeader {
+      background: #2a9d8f;
+      border-radius: 10px 10px 0 0;
+      padding: 14px 24px;
+    }
+
+    .modalConfirmacao .modalHeader p {
+      margin: 0;
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .modalConfirmacao .modalInner {
+      background: #fff;
+      border-radius: 10px;
+      min-width: 320px;
+      max-width: 440px;
+      width: 90%;
+      box-shadow: 0 8px 32px rgba(0,0,0,.18);
+      overflow: hidden;
+    }
+
+    .modalConfirmacao .modalBody {
+      padding: 24px;
+      text-align: center;
+    }
+
+    .modalConfirmacao .modalBody p {
+      margin: 0 0 20px;
+      font-size: .97rem;
+      color: #333;
+    }
+
+    .modalConfirmacao .modalBody button {
+      background: #2a9d8f;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 28px;
+      font-size: .95rem;
+      cursor: pointer;
+      transition: background .2s;
+    }
+
+    .modalConfirmacao .modalBody button:hover {
+      background: #21867a;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+  </style>
 </head>
-<body>  
+<body>
 
   <div id="header-placeholder"></div>
-    <div id="menuOptions"></div>
+  <div id="menuOptions"></div>
 
   <!-- TOASTS -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <!-- CONTEÚDO -->
-  <main class="page">
-
-    <div class="modalConfirmacao">
-      <div  class="modalHeader">
+  <!-- MODAL DE CONFIRMAÇÃO -->
+  <div class="modalConfirmacao" id="modalConfirmacao">
+    <div class="modalInner">
+      <div class="modalHeader">
         <p>Sucesso!</p>
       </div>
       <div class="modalBody">
-        <p>Suas informações foram alterada com sucesso!</p>
+        <p id="modalMensagem">Suas informações foram alteradas com sucesso!</p>
+        <button id="btnFecharModal">OK</button>
       </div>
     </div>
+  </div>
+
+  <!-- CONTEÚDO -->
+  <main class="page">
 
     <h2 class="page-title">Configurações</h2>
     <p class="page-sub">Gerencie seu perfil, preferências e segurança da conta.</p>
 
     <!-- PERFIL -->
     <div class="card perfil">
-
       <div class="card-header">
         <h3>Perfil da Cooperativa</h3>
       </div>
 
-      <div class=>
+      <div class="card-row">
         <div class="card-item">
           <label for="nome">Nome da Cooperativa</label>
           <input type="text" id="nome">
@@ -124,36 +198,22 @@
         </button>
       </div>
     </div>
+
   </main>
+
+  <!-- MODAL ALTERAÇÕES NÃO SALVAS -->
   <div class="modal-overlay" id="changesModal">
-
-  <div class="modal">
-
-    <h3>Alterações não salvas</h3>
-
-    <p>
-      Você possui alterações pendentes. Deseja salvar antes de sair?
-    </p>
-
-    <div class="modal-actions">
-
-      <button class="btn btn-red" id="discardChanges">
-        Descartar
-      </button>
-
-      <button class="btn btn-green" id="saveChanges">
-        Salvar
-      </button>
-
+    <div class="modal">
+      <h3>Alterações não salvas</h3>
+      <p>Você possui alterações pendentes. Deseja salvar antes de sair?</p>
+      <div class="modal-actions">
+        <button class="btn btn-red" id="discardChanges">Descartar</button>
+        <button class="btn btn-green" id="saveChanges">Salvar</button>
+      </div>
     </div>
-
   </div>
 
-</div>
-
-
-<script type="module" src="../js/produtos.js"></script>
+  <!-- SCRIPT CORRETO -->
+  <script type="module" src="../js/config.js"></script>
 </body>
-
-
 </html>

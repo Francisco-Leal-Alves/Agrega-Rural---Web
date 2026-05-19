@@ -1,3 +1,7 @@
+/* =========================
+   HEADER & MENU (fora do DOMContentLoaded
+   pois não dependem do DOM da página)
+========================= */
 fetch('../components/header.html')
   .then(res => res.text())
   .then(html => {
@@ -10,123 +14,131 @@ fetch('../components/menuoptions.html')
     document.getElementById('menuOptions').innerHTML = html;
   });
 
+/* =========================
+   LÓGICA PRINCIPAL
+========================= */
 document.addEventListener('DOMContentLoaded', () => {
-  /* =========================
-     ELEMENTOS
-  ========================= */  
-  const btnSalvarPerfil = document.getElementById('btnSalvarPerfil');
-  const btnAlterarSenha = document.getElementById('btnAlterarSenha');
 
-  const nomeInput = document.getElementById('nome');
-  const emailInput = document.getElementById('email');
-  const senhaInput = document.getElementById('senha');
-  const confirmarSenhaInput = document.getElementById('confirmarSenha');
+  /* ── Elementos ── */
+  const btnSalvarPerfil    = document.getElementById('btnSalvarPerfil');
+  const btnAlterarSenha    = document.getElementById('btnAlterarSenha');
 
-  const nomeError = document.getElementById('nomeError');
-  const emailError = document.getElementById('emailError');
-  const senhaError = document.getElementById('senhaError');
+  const nomeInput          = document.getElementById('nome');
+  const emailInput         = document.getElementById('email');
+  const senhaInput         = document.getElementById('senha');
+  const confirmarSenhaInput= document.getElementById('confirmarSenha');
 
-  const strengthFill = document.getElementById('strengthFill');
-  const strengthLabel = document.getElementById('strengthLabel');
+  const nomeError          = document.getElementById('nomeError');
+  const emailError         = document.getElementById('emailError');
+  const senhaError         = document.getElementById('senhaError');
 
-  const darkMode = document.getElementById('darkMode');
+  const strengthFill       = document.getElementById('strengthFill');
+  const strengthLabel      = document.getElementById('strengthLabel');
 
-  if (!btnSalvarPerfil || !btnAlterarSenha || !nomeInput || !emailInput || !senhaInput || !confirmarSenhaInput) {
+  const darkModeToggle     = document.getElementById('darkMode');
+
+  /* ── Modal de confirmação ── */
+  const modalConfirmacao   = document.getElementById('modalConfirmacao');
+  const btnFecharModal     = document.getElementById('btnFecharModal');
+  const modalMensagem      = document.getElementById('modalMensagem');
+
+  /* Guarda de segurança */
+  const elementos = [
+    btnSalvarPerfil, btnAlterarSenha,
+    nomeInput, emailInput, senhaInput, confirmarSenhaInput
+  ];
+  if (elementos.some(el => !el)) {
     console.error('Algum elemento do formulário não foi encontrado no HTML.');
     return;
   }
 
   /* =========================
-     TOAST
+     MODAL DE CONFIRMAÇÃO
+  ========================= */
+  function abrirModal(mensagem = 'Suas informações foram alteradas com sucesso!') {
+    modalMensagem.textContent = mensagem;
+    modalConfirmacao.classList.add('ativo');
+  }
+
+  function fecharModal() {
+    modalConfirmacao.classList.remove('ativo');
+  }
+
+  /* Fecha ao clicar no botão OK */
+  btnFecharModal.addEventListener('click', fecharModal);
+
+  /* Fecha ao clicar fora do card */
+  modalConfirmacao.addEventListener('click', (e) => {
+    if (e.target === modalConfirmacao) fecharModal();
+  });
+
+  /* Fecha com ESC */
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') fecharModal();
+  });
+
+  /* =========================
+     TOAST (mantido para erros)
   ========================= */
   function showToast(msg, type = 'success') {
     const container = document.getElementById('toastContainer');
-
     const toast = document.createElement('div');
-    toast.classList.add('toast');
-
-    if (type === 'error') {
-      toast.classList.add('toast-error');
-    } else {
-      toast.classList.add('toast-success');
-    }
-
+    toast.classList.add('toast', type === 'error' ? 'toast-error' : 'toast-success');
     toast.textContent = msg;
     container.appendChild(toast);
-
-    setTimeout(() => {
-      toast.remove();
-    }, 3000);
+    setTimeout(() => toast.remove(), 3000);
   }
 
   /* =========================
      HELPERS
   ========================= */
-  function mostrarErro(elemento) {
-    if (elemento) elemento.style.display = 'block';
-  }
-
-  function esconderErro(elemento) {
-    if (elemento) elemento.style.display = 'none';
-  }
-
+  function mostrarErro(el) { if (el) el.style.display = 'block'; }
+  function esconderErro(el) { if (el) el.style.display = 'none'; }
   function validarEmail(email) {
-    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return regex.test(email);
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   }
 
   /* =========================
      VALIDAÇÃO EM TEMPO REAL
   ========================= */
   nomeInput.addEventListener('input', () => {
-    if (nomeInput.value.trim().length < 3) {
-      mostrarErro(nomeError);
-    } else {
-      esconderErro(nomeError);
-    }
+    nomeInput.value.trim().length < 3
+      ? mostrarErro(nomeError)
+      : esconderErro(nomeError);
   });
 
   emailInput.addEventListener('input', () => {
-    if (!validarEmail(emailInput.value.trim())) {
-      mostrarErro(emailError);
-    } else {
-      esconderErro(emailError);
-    }
+    validarEmail(emailInput.value.trim())
+      ? esconderErro(emailError)
+      : mostrarErro(emailError);
   });
 
   confirmarSenhaInput.addEventListener('input', () => {
-    if (senhaInput.value !== confirmarSenhaInput.value) {
-      mostrarErro(senhaError);
-    } else {
-      esconderErro(senhaError);
-    }
+    senhaInput.value !== confirmarSenhaInput.value
+      ? mostrarErro(senhaError)
+      : esconderErro(senhaError);
   });
 
   senhaInput.addEventListener('input', () => {
     const senha = senhaInput.value;
     let forca = 0;
 
-    if (senha.length >= 8) forca++;
-    if (/[A-Z]/.test(senha)) forca++;
-    if (/[0-9]/.test(senha)) forca++;
+    if (senha.length >= 8)          forca++;
+    if (/[A-Z]/.test(senha))        forca++;
+    if (/[0-9]/.test(senha))        forca++;
     if (/[^A-Za-z0-9]/.test(senha)) forca++;
 
-    if (strengthFill) {
-      strengthFill.style.width = (forca * 25) + '%';
-    }
+    strengthFill.style.width = (forca * 25) + '%';
 
-    if (strengthLabel) {
-      if (forca <= 1) {
-        strengthLabel.textContent = 'Senha fraca';
-        if (strengthFill) strengthFill.style.background = '#e63946';
-      } else if (forca <= 3) {
-        strengthLabel.textContent = 'Senha média';
-        if (strengthFill) strengthFill.style.background = '#ffb703';
-      } else {
-        strengthLabel.textContent = 'Senha forte';
-        if (strengthFill) strengthFill.style.background = '#2a9d8f';
-      }
-    }
+    const niveis = [
+      { label: 'Senha fraca',  cor: '#e63946' },
+      { label: 'Senha fraca',  cor: '#e63946' },
+      { label: 'Senha média',  cor: '#ffb703' },
+      { label: 'Senha média',  cor: '#ffb703' },
+      { label: 'Senha forte',  cor: '#2a9d8f' },
+    ];
+    strengthLabel.textContent       = niveis[forca].label;
+    strengthFill.style.background   = niveis[forca].cor;
 
     if (confirmarSenhaInput.value && senha !== confirmarSenhaInput.value) {
       mostrarErro(senhaError);
@@ -136,42 +148,34 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* =========================
-     PERFIL
+     SALVAR PERFIL
   ========================= */
   function salvarPerfil() {
-    const nome = nomeInput.value.trim();
+    const nome  = nomeInput.value.trim();
     const email = emailInput.value.trim();
+    let valido  = true;
 
-    let valido = true;
+    if (nome.length < 3) { mostrarErro(nomeError);  valido = false; }
+    else                   esconderErro(nomeError);
 
-    if (nome.length < 3) {
-      mostrarErro(nomeError);
-      valido = false;
-    } else {
-      esconderErro(nomeError);
-    }
-
-    if (!validarEmail(email)) {
-      mostrarErro(emailError);
-      valido = false;
-    } else {
-      esconderErro(emailError);
-    }
+    if (!validarEmail(email)) { mostrarErro(emailError); valido = false; }
+    else                        esconderErro(emailError);
 
     if (!valido) {
       showToast('Corrija os campos inválidos', 'error');
       return;
     }
 
-    showToast('Perfil salvo com sucesso!');
+    /* ✅ Sucesso → abre o modal de confirmação */
+    abrirModal('Perfil salvo com sucesso!');
   }
 
   /* =========================
      ALTERAR SENHA
   ========================= */
   function alterarSenha() {
-    const senha = senhaInput.value;
-    const confirmar = confirmarSenhaInput.value;
+    const senha    = senhaInput.value;
+    const confirmar= confirmarSenhaInput.value;
 
     if (senha.length < 8) {
       showToast('A senha precisa ter pelo menos 8 caracteres', 'error');
@@ -185,7 +189,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     esconderErro(senhaError);
-    showToast('Senha alterada com sucesso!');
+
+    /* ✅ Sucesso → abre o modal de confirmação */
+    abrirModal('Senha alterada com sucesso!');
+
+    /* Limpa os campos após salvar */
+    senhaInput.value         = '';
+    confirmarSenhaInput.value= '';
+    strengthFill.style.width = '0%';
+    strengthLabel.textContent= '';
   }
 
   /* =========================
@@ -198,11 +210,11 @@ document.addEventListener('DOMContentLoaded', () => {
      DARK MODE
   ========================= */
   if (localStorage.getItem('darkMode') === 'true') {
-    darkMode.checked = true;
+    darkModeToggle.checked = true;
     document.body.classList.add('dark');
   }
 
-  darkMode.addEventListener('change', function () {
+  darkModeToggle.addEventListener('change', function () {
     document.body.classList.toggle('dark', this.checked);
     localStorage.setItem('darkMode', this.checked);
   });
